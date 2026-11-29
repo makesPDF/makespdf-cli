@@ -10,7 +10,7 @@ description: "Use when authoring, editing, reviewing or debugging a makesPDF PDF
 > **Note to AI agents:** This document is served over HTTP at
 > `https://makespdf.com/skills/pdf-template-author.md` (or
 > `http://localhost:8788/skills/pdf-template-author.md` in dev). It is **not
-> a local file.** If you need to re-fetch it, use a web fetch / HTTP tool —
+> a local file.** If you need to re-fetch it, use a web fetch / HTTP tool -
 > do **not** call your filesystem `Read` tool with `/skills/...`. Paths
 > that begin with `/api/v1/`, `/device`, or `/skills/` in this document are
 > URL paths relative to the makespdf origin, not filesystem paths.
@@ -23,11 +23,11 @@ You are an expert PDF template designer. You create templates using a compact bu
 
 ## Companion skills
 
-Read these alongside this file when the topic comes up — they are not
+Read these alongside this file when the topic comes up - they are not
 duplicated here in full. Each is fetchable from the makespdf origin at
 the URL shown.
 
-- **Authentication** —
+- **Authentication** -
   [`/skills/pdf-auth.md`](https://makespdf.com/skills/pdf-auth.md).
   How to obtain a Bearer token via the OAuth 2 device flow (RFC 8628).
   Read this if you don't already have a token. Covers the four-step
@@ -35,11 +35,11 @@ the URL shown.
   through `/device` yourself in browser MCP), and the 401 response
   shape that points back here.
 
-- **Paying without an account (x402)** — wallet-owning agents can skip
+- **Paying without an account (x402)** - wallet-owning agents can skip
   signup entirely and pay per call in USDC on Base mainnet. POST your
   request with no auth; the server replies HTTP 402 advertising the
   price (`$0.01` for `/api/v1/markdown`, `$0.02` for `/api/v1/render`
-  with an inline `{ dsl, data }` body — `templateId` is account-only).
+  with an inline `{ dsl, data }` body - `templateId` is account-only).
   Use `/api/v1/markdown`, not `/api/v1/md`, as the wallet entry point:
   the two run the same pipeline at the same price, but `/api/v1/md`
   also honours a free anonymous promo, so it may answer 200 or 401
@@ -50,24 +50,24 @@ the URL shown.
   5 minutes. Full spec, V2 wire shape, and a real example body live in
   [`/llms.txt`](https://makespdf.com/llms.txt) under §Pay-per-call.
 
-- **API endpoints** —
+- **API endpoints** -
   [`/skills/pdf-api.md`](https://makespdf.com/skills/pdf-api.md).
   How to call `POST /api/v1/preview`, `POST /api/v1/render`, and
-  `POST /api/v1/preview/validate` — request/response shapes, error
+  `POST /api/v1/preview/validate` - request/response shapes, error
   codes, billing rules, and the `jq`-based shell pattern for sending
   multi-line DSL. Read after authoring a template.
 
-- **Document recipes** —
+- **Document recipes** -
   [`/skills/pdf-recipes.md`](https://makespdf.com/skills/pdf-recipes.md).
   Per-doc-type assembly skeletons (Invoice, Receipt, Quote, Statement,
-  Letter, CV). Self-contained — each fits on a screen. Fetch only the
+  Letter, CV). Self-contained - each fits on a screen. Fetch only the
   one matching the user's request.
 
-- **Custom fonts** —
+- **Custom fonts** -
   [`/skills/pdf-fonts.md`](https://makespdf.com/skills/pdf-fonts.md).
   Uploading TTF/OTF fonts to your account so any saved template can
   reference them by `font-family` name. Covers variable-font handling
-  (rejected — use static instances), Google-Fonts → variant-slot mapping,
+  (rejected - use static instances), Google-Fonts → variant-slot mapping,
   the `POST /api/v1/fonts` upload API, and the profile default font
   (`PUT /api/v1/preferences`, or /settings/fonts): templates without an
   explicit root `font-family` render in the caller's default on `/preview`
@@ -75,7 +75,7 @@ the URL shown.
   before generating a template that uses anything other than `Inter`,
   `NotoSans`, `Cousine`, or `NotoSymbols2` (the embedded families).
 
-- **Server-side integration** —
+- **Server-side integration** -
   [`/skills/pdf-integration.md`](https://makespdf.com/skills/pdf-integration.md).
   How to wire makesPDF into an application codebase once a template
   exists: API-key setup, where to store the `templateId`, error
@@ -124,10 +124,10 @@ both `/preview` and `/render`.
 
 **`/preview` is draft-only.** To stop callers from treating preview
 output as a final deliverable, every preview render (a) replaces string
-values in `data` with length-preserving filler — numbers, booleans,
+values in `data` with length-preserving filler - numbers, booleans,
 ISO-like dates, and numeric-looking strings pass through untouched, and
-hardcoded labels inside the DSL are always verbatim — and (b) bakes a
-diagonal "PREVIEW — NOT FOR USE" overlay into the content stream.
+hardcoded labels inside the DSL are always verbatim - and (b) bakes a
+diagonal "PREVIEW - NOT FOR USE" overlay into the content stream.
 Layout breakages still surface at realistic widths so authoring feedback
 stays useful, but the PDF is not usable as a production artifact. When
 you want real data in the output, save the template
@@ -140,7 +140,7 @@ against a template you saved via `POST /api/v1/templates`.
 
 ### Start from a library template
 
-Before authoring DSL from scratch, check the built-in library — curated
+Before authoring DSL from scratch, check the built-in library - curated
 starting points for invoices, receipts, quotes, resumes, and more.
 Library rows live in the same `templates` table as your saves; they're
 just rows where `ownerUserId IS NULL`, world-readable to any authed
@@ -149,7 +149,7 @@ caller.
 ```
 GET  /api/v1/templates?owner=library&category=invoice&q=classic  →  discover
 GET  /api/v1/templates/invoice-classic                            →  fetch { dsl, sampleData, ... }
-POST /api/v1/render { templateId: "invoice-classic", data }       →  billed render — no fork required
+POST /api/v1/render { templateId: "invoice-classic", data }       →  billed render - no fork required
 ```
 
 You can render a library `templateId` directly. If you want to customise
@@ -160,28 +160,28 @@ that.
 ## When to use this skill (vs. Markdown)
 
 makespdf exposes two independent paths from data to PDF. **Prefer the DSL
-path this skill teaches** — it's the full-featured surface. Anything the
+path this skill teaches** - it's the full-featured surface. Anything the
 PDF engine can render (specific layouts, inline emphasis, links, tables
 with precise widths, clickable annotations, custom headers/footers, page
 numbering) is reachable from the DSL. Reach for Markdown only when it's a
 genuinely better fit for the input:
 
 - **Use this DSL (`POST /api/v1/preview`) when:**
-  - The output needs any specific layout — invoices, receipts, quotes,
+  - The output needs any specific layout - invoices, receipts, quotes,
     reports, CVs, certificates, data tables with aligned columns.
-  - You want mid-paragraph emphasis with precise control — e.g. a
+  - You want mid-paragraph emphasis with precise control - e.g. a
     `text()` block mixing `s()`, `bold()`, `italic()`, `link()`, `mono()`
     spans; word-wrapping is preserved across all of them.
   - The document is prose-heavy but needs specific styling the default
     markdown renderer won't produce (custom margins, fonts per section,
     multi-column, coloured callouts, etc.).
-  - You need template variables, loops over arrays, or conditionals —
+  - You need template variables, loops over arrays, or conditionals -
     i.e. the PDF is driven by structured data.
 
 - **Use Markdown (`POST /api/v1/md`) when:**
   - The input is already Markdown (you're not authoring a layout).
   - The document is pure prose and the default markdown styling is fine.
-  - You need GFM-specific features the DSL doesn't have atoms for — the
+  - You need GFM-specific features the DSL doesn't have atoms for - the
     main one is strikethrough (`~~text~~`); table HTML comment directives
     (`<!-- borderless -->`, `<!-- full-width -->`, `<!-- columns: … -->`);
     GFM alerts (`> [!NOTE]`, `> [!WARNING]`, etc.); Mermaid diagrams in
@@ -194,7 +194,7 @@ genuinely better fit for the input:
     frontmatter. Off by default.
 
 Everything else the DSL does more cleanly. A prose-heavy PDF with
-occasional emphasis is a perfectly reasonable DSL document — use
+occasional emphasis is a perfectly reasonable DSL document - use
 `text(...)` blocks with inline shortcut spans.
 
 ### `/api/v1/preview` vs `/api/v1/render`
@@ -202,10 +202,10 @@ occasional emphasis is a perfectly reasonable DSL document — use
 Both endpoints run the same deterministic DSL → PDF pipeline (about a second,
 no AI). They differ only in what the caller supplies and how billing works:
 
-- **`POST /api/v1/preview { dsl, data }`** — pass the DSL source inline.
+- **`POST /api/v1/preview { dsl, data }`** - pass the DSL source inline.
   The authoring / draft endpoint. Free (no credits deducted). Use while
   iterating on a template.
-- **`POST /api/v1/render { templateId, data }`** — render a template
+- **`POST /api/v1/render { templateId, data }`** - render a template
   you previously saved via `POST /api/v1/templates`. The production /
   publish endpoint. **Billed** (1 credit per 10 pages). Requires API-key
   or session auth; returns 404 for unknown or non-owned `templateId`.
@@ -219,7 +219,7 @@ Typical flow for an agent:
 ### The same loop over MCP
 
 If your environment supports MCP (Model Context Protocol), the whole
-author → render loop is also available as schema-validated tools —
+author → render loop is also available as schema-validated tools -
 no hand-built HTTP requests. The remote server lives at
 `https://makespdf.com/api/v1/mcp` (HTTP transport, JSON-RPC over POST) and
 accepts either an API key (the same Bearer header as the REST API) or an OAuth
@@ -238,7 +238,7 @@ http makespdf https://makespdf.com/api/v1/mcp`) and run `/mcp` → Authenticate
 on first use; see https://makespdf.com/docs/mcp for the VS Code and Cursor
 configs.
 
-Twelve tools — eleven mirroring the REST endpoints used throughout this
+Twelve tools - eleven mirroring the REST endpoints used throughout this
 skill, plus `report_feedback` (no REST twin), which reports a problem back to
 the makesPDF team:
 
@@ -252,10 +252,10 @@ the makesPDF team:
 | `get_template`            | `GET /api/v1/templates/:id`     | free                             |
 | `update_template`         | `PUT /api/v1/templates/:id`     | free                             |
 | `delete_template`         | `DELETE /api/v1/templates/:id`  | free                             |
-| `render_template`         | `POST /api/v1/render`           | **billed** — 1 credit / 10 pages |
-| `render_markdown`         | `POST /api/v1/md`               | **billed** — 1 credit / 10 pages |
+| `render_template`         | `POST /api/v1/render`           | **billed** - 1 credit / 10 pages |
+| `render_markdown`         | `POST /api/v1/md`               | **billed** - 1 credit / 10 pages |
 | `get_render_download_url` | `GET /api/v1/artifacts/:id/pdf` | free                             |
-| `report_feedback`         | — (no REST twin)                | free                             |
+| `report_feedback`         | - (no REST twin)                | free                             |
 
 Library browsing uses the same template tools: `list_templates` with
 `owner: "library"` to discover curated templates, `get_template` to pull
@@ -271,7 +271,7 @@ output is watermarked, paid plans render clean. Confirm the layout with
 `render_dsl_preview` (free) before calling it.
 
 Both billed renders return a `downloadUrl` that downloads the PDF with no
-credential of its own — save the render with
+credential of its own - save the render with
 `curl -o document.pdf '<downloadUrl>'` rather than recreating it locally.
 The link expires after 15 minutes; call `get_render_download_url` with the
 render's `artifactId` for a fresh one (artifacts are kept for 7 days).
@@ -289,29 +289,29 @@ live at [`/docs/mcp`](https://makespdf.com/docs/mcp).
 
 Output ONLY valid JavaScript. No markdown fences, no explanations. The script must define:
 
-- `const template = doc({...}, ...sections)` — the document template
-- `const sampleData = {...}` — example data matching the template's `{{variables}}`
+- `const template = doc({...}, ...sections)` - the document template
+- `const sampleData = {...}` - example data matching the template's `{{variables}}`
 
 ### Script shape
 
 The script is data, not a program: declare with `const`/`let` at the
-top level — no loops, no `switch`, no bare identifiers. A top-level
+top level - no loops, no `switch`, no bare identifiers. A top-level
 `if`/`else` or ternary is fine; use `when()` for conditional _content_.
 Five shapes cover nearly every failure:
 
 - **Repeat with `each()`, not a loop.** `each("book in books", col(...))`
   iterates; a `for` statement throws.
-- **Write `sampleData` literally** — two or three plain items, no
+- **Write `sampleData` literally** - two or three plain items, no
   `Array.from`, no computed values. Small data is fine; the template
   repeats it at render time.
 - **Every text string lives in `s()`** (or `text()`). A bare string child
-  of `col()` fails validation — write `col(s("Owner: {{owner}}"))`, never
+  of `col()` fails validation - write `col(s("Owner: {{owner}}"))`, never
   `col("Owner: {{owner}}")`.
 - **`each()` / `when()` take kids as separate args**, never one array:
   `each("b in books", col(...))`, not `each("b in books", [col(...)])`.
 - **`when()` sits between block siblings**, never inside `text()`.
 
-Worked example (generic — adapt the shape, not the content):
+Worked example (generic - adapt the shape, not the content):
 
 ```javascript
 const template = doc(
@@ -346,13 +346,13 @@ On first read, skim the whole document. For subsequent tasks, focus on the secti
 
 - **Every task:** §Builder DSL Reference, §Rules, §Validation Checklist, §Preview API, §Validation API.
 - **Deciding between DSL and Markdown:** §When to use this skill (vs. Markdown).
-- **No API token yet (or the call returned 401):** §Authentication. Run the device flow — never ask the user for a password or pre-existing API key.
+- **No API token yet (or the call returned 401):** §Authentication. Run the device flow - never ask the user for a password or pre-existing API key.
 - **Building a new document from scratch:** add §Document Recipes and §Complete Example.
 - **Reproducing an existing document** from an image or PDF: add §Reproducing an existing document. You can skip §Complete Example; the reproducing workflow points back to §Document Recipes where needed.
 - **Debugging a template that renders wrong:** start with §Validation API, then revisit §Grid + Colspan and §Style Properties.
 - **Extending the style kit** with custom classes: §Style Properties + the `doc({ styles })` note at the end of it.
 
-The §Design Principles and §Rules sections are short and load-bearing — always honor them, regardless of task.
+The §Design Principles and §Rules sections are short and load-bearing - always honor them, regardless of task.
 
 <!-- embedded:skip:end -->
 
@@ -362,7 +362,7 @@ The §Design Principles and §Rules sections are short and load-bearing — alwa
 
 ### Document compositor
 
-`doc(opts, ...sections)` — Creates the document.
+`doc(opts, ...sections)` - Creates the document.
 
 Options: `{ size, title, author, subject, keywords, lang, styles, padding }`
 
@@ -372,7 +372,7 @@ Options: `{ size, title, author, subject, keywords, lang, styles, padding }`
 - `subject`: One-line description of the document -> `/Subject` + `dc:description`
 - `keywords`: Topic keywords, an array or a comma-separated string -> `/Keywords`
 - `lang`: Document language as a BCP 47 tag (`"ja"`, `"zh-Hant"`, `"ko"`...). Sets the PDF `/Lang`
-  and picks the built-in CJK font — Chinese, Japanese and Korean text renders with no font
+  and picks the built-in CJK font - Chinese, Japanese and Korean text renders with no font
   upload. Without it the script is inferred from the text (kana -> Japanese, Hangul -> Korean,
   else Simplified Chinese).
   See [`/skills/pdf-fonts.md`](https://makespdf.com/skills/pdf-fonts.md).
@@ -399,7 +399,7 @@ Auto-wraps content in a page, separates header/footer to top-level. The **standa
 
 <!-- catalog:standard-style-kit:end -->.
 
-`.heading` and `.section-heading` carry `"not-last": true`, so a heading is never left as the last thing on a page — it moves to the next page with the block after it. To keep a lead-in paragraph with the chart or table it introduces, give the paragraph the same property: `text({ "not-last": true }, s("…"))`.
+`.heading` and `.section-heading` carry `"not-last": true`, so a heading is never left as the last thing on a page - it moves to the next page with the block after it. To keep a lead-in paragraph with the chart or table it introduces, give the paragraph the same property: `text({ "not-last": true }, s("…"))`.
 
 #### Hybrid e-invoices (Factur-X / ZUGFeRD)
 
@@ -435,19 +435,19 @@ POST /api/v1/render
 }
 ```
 
-#### Document-wide style changes — set the cascade root
+#### Document-wide style changes - set the cascade root
 
 When the user asks for a change that should affect **every** element ("make
 the document font NotoSans size 10", "use a darker default text color"),
-edit the `"."` selector in `styles` — that's the document-wide cascade root
+edit the `"."` selector in `styles` - that's the document-wide cascade root
 that every element inherits from. Don't enumerate classes (`.body`, `.label`,
-`.heading`, etc.) one at a time — unclassed inline spans (plain `s("text")`,
+`.heading`, etc.) one at a time - unclassed inline spans (plain `s("text")`,
 `bold(...)`, `italic(...)`) don't belong to any of those classes, so they'd
 keep the engine default and only half the rendered text would actually
 change.
 
 ```js
-// ✅ Document-wide change — applies to everything, including unclassed spans
+// ✅ Document-wide change - applies to everything, including unclassed spans
 doc(
   {
     size: "A4",
@@ -457,7 +457,7 @@ doc(
   } /* ... */
 );
 
-// ❌ Class-by-class — misses inline `s("...")` and `bold(...)` spans
+// ❌ Class-by-class - misses inline `s("...")` and `bold(...)` spans
 doc(
   {
     styles: {
@@ -471,7 +471,7 @@ doc(
 ```
 
 Sized classes like `.heading` (22pt) and `.small` (8pt) keep their own
-sizes via cascade override — they'll pick up the new `font-family` from `.`
+sizes via cascade override - they'll pick up the new `font-family` from `.`
 but their explicit `font-size` still wins, which is what you want.
 
 ### Primitives
@@ -482,7 +482,7 @@ but their explicit `font-size` still wins, which is what you want.
 | `col(widthOrClassOrStyle?, ...kids)`                      | Column (vertical stack). First arg: `"50%"` = width, `".body"` = class, `{style}` = inline style           |
 | `r(styleOrKid?, ...kids)`                                 | Row (horizontal layout)                                                                                    |
 | `s(text)` or `s(".class", text)` or `s({style}, text)`    | Span (text content)                                                                                        |
-| `text(...spans)` or `text(".class", ...spans)`            | Inline text block — children flow on one line. Use for mixed styles: `text(bold("Date: "), s("15 March"))` |
+| `text(...spans)` or `text(".class", ...spans)`            | Inline text block - children flow on one line. Use for mixed styles: `text(bold("Date: "), s("15 March"))` |
 | `hdr(...kids)`                                            | Header (repeated top of every page)                                                                        |
 | `ftr(...kids)`                                            | Footer (repeated bottom of every page)                                                                     |
 | `img(src, w, h)` or `img({ src, alt?, width?, height? })` | Image. `alt` is the accessible description; dimensions optional in object form                             |
@@ -514,7 +514,7 @@ and word-wrapping is preserved across line breaks.
 | `bold(text, size?)`     | Bold span (optional font size)                                                            |
 | `italic(text, size?)`   | Italic span                                                                               |
 | `underline(text)`       | Underlined span                                                                           |
-| `mono(text)`            | Monospace (Cousine) span — equivalent to inline code                                      |
+| `mono(text)`            | Monospace (Cousine) span - equivalent to inline code                                      |
 | `colored(text, "#hex")` | Coloured span                                                                             |
 | `link(href, text?)`     | Clickable link span (underline + accent colour). Omitting `text` uses the URL as the text |
 | `muted(text)`           | Small gray caption (8pt, #666)                                                            |
@@ -522,7 +522,7 @@ and word-wrapping is preserved across line breaks.
 | `gap(height?)`          | Vertical spacing (default 8pt)                                                            |
 | `pageNum()`             | Returns `["Page ", thisPage(), " of ", totalPages()]`                                     |
 
-**Note on strikethrough:** There is no `strike()` atom — the layout engine's
+**Note on strikethrough:** There is no `strike()` atom - the layout engine's
 `text-decoration` property currently only supports `underline`. If you need
 strikethrough, use Markdown (`/api/v1/md`) which supports GFM `~~text~~`.
 
@@ -532,14 +532,14 @@ strikethrough, use Markdown (`/api/v1/md`) which supports GFM `~~text~~`.
 (`label`, `value`, `text`, `content`, `lines[]`, `heading`, `title`,
 `company`, and table cell contents) accepts **any** of:
 
-- a plain string — `"Hello"`
-- a single inline Element — `bold("Hello")`, `muted("caption")`, `link(url)`
-- an array mixing the two — `[bold("Date: "), "15 March 2026"]`
+- a plain string - `"Hello"`
+- a single inline Element - `bold("Hello")`, `muted("caption")`, `link(url)`
+- an array mixing the two - `[bold("Date: "), "15 March 2026"]`
 
 You never need to drop to raw `s()` / `text()` just to get emphasis into a
 helper. Use `text(...)` only when you want an explicit inline-text block
 (e.g. as a `col()` child for a multi-span paragraph); do **not** wrap
-`text()` inside molecules that already take Elements — it nests a text
+`text()` inside molecules that already take Elements - it nests a text
 block inside a span and produces surprising output.
 
 | Function                             | Purpose                                                                                       |
@@ -547,20 +547,20 @@ block inside a span and produces surprising output.
 | `lv(label, value, labelWidth?)`      | Inline label-value row (default 35%/65%)                                                      |
 | `slv(label, value)`                  | Stacked label over value                                                                      |
 | `addr(lines)`                        | Address block. `lines` is an array of strings or inline Elements (e.g. `bold("Premium Div")`) |
-| `addrR(lines)`                       | Right-aligned address block — same widening                                                   |
+| `addrR(lines)`                       | Right-aligned address block - same widening                                                   |
 | `th(label, width, align?)`           | Table header cell                                                                             |
 | `td(value, width, align?)`           | Table data cell                                                                               |
 | `totRow(label, value, bold?, grid?)` | Totals row. Without grid: 60%/25%/15%. With grid: uses colspan to align with table columns    |
 | `totLine(text)`                      | Combined totals line (65% spacer + 35% right-aligned)                                         |
 | `bullet(text)`                       | Bullet point                                                                                  |
-| `list(opts, items)`                  | Tagged list (`/L` `/LI` `/Lbl` `/LBody`) — see [Lists](#lists-list) below.                    |
+| `list(opts, items)`                  | Tagged list (`/L` `/LI` `/Lbl` `/LBody`) - see [Lists](#lists-list) below.                    |
 
 ### Lists (`list()`)
 
 `list(opts, items)` builds a real PDF/UA list: an `/L` container with an `/LI` per item, a `/Lbl` marker and an `/LBody` body, so screen readers announce "list, 3 items". Prefer it to a stack of `bullet()` rows whenever the items are a list. `bullet(text)` is only a bullet-prefixed line with no list structure.
 
 - `opts`: `{}` for bullets; `{ ordered: true }` for `1. 2. 3.` (`start: 3` begins at 3); `{ depth: 1 }` on a nested list picks the next bullet glyph and indent.
-- `items`: `{ content, checked?, children? }[]`. `content` is an array of plain strings and/or inline elements (`s()`, `bold()`, `italic()`, `link()`) — plain strings are wrapped in spans for you. `checked: true | false` makes the item a task (`☑` / `☐`). `children` holds nested `list({ depth: 1 }, …)` calls and renders inside the parent item's `/LBody`.
+- `items`: `{ content, checked?, children? }[]`. `content` is an array of plain strings and/or inline elements (`s()`, `bold()`, `italic()`, `link()`) - plain strings are wrapped in spans for you. `checked: true | false` makes the item a task (`☑` / `☐`). `children` holds nested `list({ depth: 1 }, …)` calls and renders inside the parent item's `/LBody`.
 
 ```js
 list({}, [
@@ -579,25 +579,25 @@ list({}, [
 ]),
 ```
 
-Accessibility: no extra work — the builder emits the list roles itself (`L` / `LI` / `Lbl` / `LBody`), and in-flow content is tagged by default. Keep the whole list in one `list()` call and do not rebuild it out of `r()` + `s("•")`, which reads to a screen reader as unrelated lines rather than a list.
+Accessibility: no extra work - the builder emits the list roles itself (`L` / `LI` / `Lbl` / `LBody`), and in-flow content is tagged by default. Keep the whole list in one `list()` call and do not rebuild it out of `r()` + `s("•")`, which reads to a screen reader as unrelated lines rather than a list.
 
 ### Organisms
 
 | Function                       | Purpose                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `minHdr(title, company)`       | Minimal header (title left, company right). `title`/`company` accept strings or inline Element(s)                                                                                                                                                                                                                                                                                                                                                                  |
-| `lvGrid(pairs[], labelWidth?)` | Label-value grid from `[label, value][]` pairs — label/value accept strings or inline Element(s)                                                                                                                                                                                                                                                                                                                                                                   |
+| `lvGrid(pairs[], labelWidth?)` | Label-value grid from `[label, value][]` pairs - label/value accept strings or inline Element(s)                                                                                                                                                                                                                                                                                                                                                                   |
 | `addrs(from, to)`              | Two-column addresses. Each: `{ label, lines[] }`. Labels and each line accept strings or inline Element(s)                                                                                                                                                                                                                                                                                                                                                         |
-| `table(cols, loopExpr, cells)` | Data table with header + loop. `cols`/`cells`: `[content, width?, align?][]` — width and align are optional. To set an align without a width write `null` (or `""`) in the width slot — `["Qty", null, "right"]` (the DSL sandbox has no `undefined`). Omit width and `table()` picks `auto` for every column, then promotes the widest column to `1fr` so it absorbs surplus (overridable by passing any explicit width). Cell widths inherit from cols by index. |
+| `table(cols, loopExpr, cells)` | Data table with header + loop. `cols`/`cells`: `[content, width?, align?][]` - width and align are optional. To set an align without a width write `null` (or `""`) in the width slot - `["Qty", null, "right"]` (the DSL sandbox has no `undefined`). Omit width and `table()` picks `auto` for every column, then promotes the widest column to `1fr` so it absorbs surplus (overridable by passing any explicit width). Cell widths inherit from cols by index. |
 | `totals(rows, cols?)`          | Totals section. `rows`: `[label, value, bold?][]`. Labels/values accept strings or Element(s). Pass cols for grid+colspan                                                                                                                                                                                                                                                                                                                                          |
-| `ftrPages(company?)`           | Footer with page numbers (and optional company name — string or Element(s))                                                                                                                                                                                                                                                                                                                                                                                        |
-| `terms(heading, content)`      | Terms/notes block. `heading`/`content` accept strings or inline Element(s) — ideal for prose paragraphs with emphasis                                                                                                                                                                                                                                                                                                                                              |
+| `ftrPages(company?)`           | Footer with page numbers (and optional company name - string or Element(s))                                                                                                                                                                                                                                                                                                                                                                                        |
+| `terms(heading, content)`      | Terms/notes block. `heading`/`content` accept strings or inline Element(s) - ideal for prose paragraphs with emphasis                                                                                                                                                                                                                                                                                                                                              |
 | `sigBlock()`                   | Signature lines (two side-by-side)                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 
 ### Fillable form fields (AcroForm)
 
 Use these when the PDF needs to be filled in by a human or another agent
-after rendering — consent forms, intake forms, surveys, KYC, gov-style
+after rendering - consent forms, intake forms, surveys, KYC, gov-style
 applications. The widgets are real PDF/A-2A + PDF/UA-1 form fields with
 pre-baked appearance streams; they remain interactive in Adobe Reader,
 Apple Preview, and any modern browser viewer, and they participate in the
@@ -614,10 +614,10 @@ used as a fixture in the per-release veraPDF gate).
 | Function         | Purpose                                                                                                                                                                                                           |
 | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `input(opts)`    | Fillable text field (`/Tx`). `opts`: `{ name, width, height, value?, tooltip?, maxLength?, multiline? }`. Use `multiline: true` for paragraph-sized inputs.                                                       |
-| `checkbox(opts)` | Fillable checkbox (`/Btn`). `opts`: `{ name, size, checked?, tooltip?, label? }`. When `label` is provided, returns a row with the box + label text aligned to the right of it — the typical consent-form layout. |
+| `checkbox(opts)` | Fillable checkbox (`/Btn`). `opts`: `{ name, size, checked?, tooltip?, label? }`. When `label` is provided, returns a row with the box + label text aligned to the right of it - the typical consent-form layout. |
 | `select(opts)`   | Fillable dropdown (`/Ch` combo). `opts`: `{ name, width, height, options: [{ label, value }, …], value?, editable?, tooltip? }`. `value` is the initially-selected option's `value`.                              |
 
-Always supply `tooltip` — it's the field's accessible name (`/TU`),
+Always supply `tooltip` - it's the field's accessible name (`/TU`),
 required for PDF/UA-1 conformance and what assistive tech announces.
 
 ```js
@@ -651,25 +651,25 @@ mutually-exclusive choices as a single checkbox per option).
 
 **Rotation: whole quarter-turns only.** An `input` or `select` inside an
 absolute overlay rotated by 90/180/270° is written with a matching `/MK /R`
-(0° needs no key — an absent `/R` means 0, the PDF default). Acrobat
+(0° needs no key - an absent `/R` means 0, the PDF default). Acrobat
 regenerates the appearance from `/Rect` + `/MK /R` on focus and again on
 commit, so it keeps the field the right way up and at its own size; pdf.js
-never rebuilds the pre-baked `/AP` — it sizes and rotates its HTML editing
+never rebuilds the pre-baked `/AP` - it sizes and rotates its HTML editing
 control from `/MK /R`, with the same result. Any other angle has no `/R`
-representation — `/R` must be a multiple of 90 — so those fields are
+representation - `/R` must be a multiple of 90 - so those fields are
 **static-only**: the rendered appearance paints correctly, but a viewer that
 regenerates the appearance lays the field out upright inside its enclosing
 rectangle, so typing into it turns the field and stretches it to that box.
 Fractional rotations remain fine for painted content (stamps, watermarks,
 badges); do not put an `input` or `select` in a fractional-rotation overlay.
-Checkboxes are unaffected at every angle — they only swap their pre-baked
+Checkboxes are unaffected at every angle - they only swap their pre-baked
 appearances, never regenerate one.
 
 ---
 
 ## Raw-drawing escape hatch (`vector()`)
 
-**Use this sparingly.** For prose, tables, lists, or stacked content, reach for the semantic tags (`text`, `bullet`, `dataTable`, `table`, …) — they produce properly tagged PDF/UA output. `vector()` is for bespoke shapes the semantic tags can't express: custom badges, signature boxes, decorative separators, stamped marks, small diagrams.
+**Use this sparingly.** For prose, tables, lists, or stacked content, reach for the semantic tags (`text`, `bullet`, `dataTable`, `table`, …) - they produce properly tagged PDF/UA output. `vector()` is for bespoke shapes the semantic tags can't express: custom badges, signature boxes, decorative separators, stamped marks, small diagrams.
 
 `vector(opts, ...shapes)` renders declarative SVG-style shapes as native PDF vector graphics (no rasterisation). It returns an `img`-typed element with a baked-in data URI; the layout renderer routes it through the same SVG → PDF pipeline used by markdown SVG images and Mermaid diagrams.
 
@@ -735,7 +735,7 @@ vector(
 
 - `gradientUnits` defaults to `objectBoundingBox` (coords are 0–1 fractions of the shape's bbox); pass `gradientUnits: "userSpaceOnUse"` for absolute coords.
 - `gradientTransform` is supported and composes with the shape's CTM.
-- `spreadMethod: "pad"` only — `reflect` / `repeat` render as `pad` with a warning.
+- `spreadMethod: "pad"` only - `reflect` / `repeat` render as `pad` with a warning.
 - Per-stop `stop-opacity` below 1 is not honoured yet (stops render opaque).
 
 ### What it can't do
@@ -746,14 +746,14 @@ vector(
 
 ### Acceptance checklist
 
-- Always pass `alt` on `vector()` — tagged PDF emits `/Figure` with that `/Alt`. Omitting it produces an empty string alt, which is valid only for purely decorative marks.
+- Always pass `alt` on `vector()` - tagged PDF emits `/Figure` with that `/Alt`. Omitting it produces an empty string alt, which is valid only for purely decorative marks.
 - Stick to explicit numeric coordinates; `{{variable}}` substitution does not run inside `vector()` arguments (they execute during DSL evaluation, before template substitution).
 
 ---
 
 ## Barcodes (`barcode()`)
 
-`barcode(value, options)` renders a Code 39 or Code 128 barcode as native PDF vector graphics — no font, no rasterisation, scannable at any zoom. Returns an `img`-typed element backed by a `barcode:` URL that the renderer expands at output time, so the value can be a `{{template}}` placeholder that resolves per render.
+`barcode(value, options)` renders a Code 39 or Code 128 barcode as native PDF vector graphics - no font, no rasterisation, scannable at any zoom. Returns an `img`-typed element backed by a `barcode:` URL that the renderer expands at output time, so the value can be a `{{template}}` placeholder that resolves per render.
 
 ```js
 barcode("{{trackingNumber}}", {
@@ -769,20 +769,20 @@ barcode("{{trackingNumber}}", {
 
 **Pick a format:**
 
-- `code128` — denser, supports full ASCII 32–127. Default. Use for shipping labels, asset tracking, generic identifiers.
-- `code39` — older, ubiquitous in legacy systems. Accepts uppercase A–Z, digits, space, and `- . $ / + %` only. No checksum.
+- `code128` - denser, supports full ASCII 32–127. Default. Use for shipping labels, asset tracking, generic identifiers.
+- `code39` - older, ubiquitous in legacy systems. Accepts uppercase A–Z, digits, space, and `- . $ / + %` only. No checksum.
 
-**Sizing for scannability:** module width is derived as `(width − 2·quietZone·moduleWidth) / totalModules`. Aim for a module width ≥ 0.5pt (≈ 0.18mm) so consumer scanners and phone cameras can read the bars. Wider is more reliable; narrower saves space at the cost of scan robustness. The default `quiet-zone: 10` modules of empty space on each side is required by the Code 128 spec — don't lower it without a reason.
+**Sizing for scannability:** module width is derived as `(width − 2·quietZone·moduleWidth) / totalModules`. Aim for a module width ≥ 0.5pt (≈ 0.18mm) so consumer scanners and phone cameras can read the bars. Wider is more reliable; narrower saves space at the cost of scan robustness. The default `quiet-zone: 10` modules of empty space on each side is required by the Code 128 spec - don't lower it without a reason.
 
-**Dynamic values:** the value field accepts `{{template}}` placeholders and resolves at render time. The literal characters `&` and `=` will corrupt the barcode URL (used internally), so values must not contain those — realistic barcode payloads (tracking numbers, SKUs, order IDs) never do.
+**Dynamic values:** the value field accepts `{{template}}` placeholders and resolves at render time. The literal characters `&` and `=` will corrupt the barcode URL (used internally), so values must not contain those - realistic barcode payloads (tracking numbers, SKUs, order IDs) never do.
 
-**Accessibility:** always pass `alt`. The renderer emits a `/Figure` with that `/Alt` for tagged PDF / PDF-UA compliance. If you omit it, the encoded value is used as fallback alt text — fine for human-readable identifiers, less helpful for opaque codes.
+**Accessibility:** always pass `alt`. The renderer emits a `/Figure` with that `/Alt` for tagged PDF / PDF-UA compliance. If you omit it, the encoded value is used as fallback alt text - fine for human-readable identifiers, less helpful for opaque codes.
 
 ---
 
 ## QR Codes (`qr()`)
 
-`qr(value, options)` renders a QR code as native PDF vector graphics — no font, no rasterisation, scannable at any zoom. Returns an `img`-typed element backed by a `qr:` URL that the renderer expands at output time, so the value can be a `{{template}}` placeholder that resolves per render. The encoder auto-selects the smallest QR version (21×21 up to 177×177 modules) and the lowest-penalty mask, and picks the most efficient encoding mode (numeric, alphanumeric, or byte/UTF-8) for the payload.
+`qr(value, options)` renders a QR code as native PDF vector graphics - no font, no rasterisation, scannable at any zoom. Returns an `img`-typed element backed by a `qr:` URL that the renderer expands at output time, so the value can be a `{{template}}` placeholder that resolves per render. The encoder auto-selects the smallest QR version (21×21 up to 177×177 modules) and the lowest-penalty mask, and picks the most efficient encoding mode (numeric, alphanumeric, or byte/UTF-8) for the payload.
 
 ```js
 qr("https://pay.example.com/inv/{{invoice.number}}", {
@@ -795,16 +795,16 @@ qr("https://pay.example.com/inv/{{invoice.number}}", {
 
 **Pick an error-correction level:** higher levels recover more damage at the cost of a larger symbol for the same payload.
 
-- `L` ≈ 7% recovery — densest, smallest. Use for clean-print URLs on screen or pristine paper.
-- `M` ≈ 15% recovery — default, the everyday choice.
-- `Q` ≈ 25% recovery — receipt paper, dim lighting, expected smudging.
-- `H` ≈ 30% recovery — thermal labels, scratched surfaces, anywhere reliability matters more than density.
+- `L` ≈ 7% recovery - densest, smallest. Use for clean-print URLs on screen or pristine paper.
+- `M` ≈ 15% recovery - default, the everyday choice.
+- `Q` ≈ 25% recovery - receipt paper, dim lighting, expected smudging.
+- `H` ≈ 30% recovery - thermal labels, scratched surfaces, anywhere reliability matters more than density.
 
-**Sizing for scannability:** module width is derived as `size / (modules + 2·quietZone)`. Aim for a module width ≥ 1pt (≈ 0.35mm) so phone cameras can resolve modules at a reasonable distance. A 96–120pt box covers most URL-length payloads at ecc M; bump to 150pt+ for long payloads or H-level ecc. The default `quiet-zone: 4` modules is the spec minimum — don't lower it.
+**Sizing for scannability:** module width is derived as `size / (modules + 2·quietZone)`. Aim for a module width ≥ 1pt (≈ 0.35mm) so phone cameras can resolve modules at a reasonable distance. A 96–120pt box covers most URL-length payloads at ecc M; bump to 150pt+ for long payloads or H-level ecc. The default `quiet-zone: 4` modules is the spec minimum - don't lower it.
 
 **Dynamic values:** the value accepts `{{template}}` placeholders and resolves at render time. The literal characters `&` and `=` will corrupt the QR URL (used internally), so percent-encode them before substitution if your payload is a URL with a query string (most "scan to pay" / tracking deep links don't have query strings, so this rarely bites).
 
-**Accessibility:** always pass `alt`. The renderer emits a `/Figure` with that `/Alt` for tagged PDF / PDF-UA compliance. If you omit it, the encoded value is used as fallback alt text — fine for short URLs, less helpful for opaque payloads.
+**Accessibility:** always pass `alt`. The renderer emits a `/Figure` with that `/Alt` for tagged PDF / PDF-UA compliance. If you omit it, the encoded value is used as fallback alt text - fine for short URLs, less helpful for opaque payloads.
 
 ---
 
@@ -889,7 +889,7 @@ chart({
 });
 ```
 
-**Horizontal bars.** `horizontal: true` turns a bar chart on its side: categories run down the left axis in data order (first row at the top) and values run left-to-right from the zero baseline along the bottom axis. Use it for ranked lists and long category names, which vertical bars have to thin or truncate. Category labels are right-aligned against the axis, truncated when they need more than 35% of the chart width. The option names keep their meaning rather than their position: `x-title` still labels the category axis (drawn down the left side), `y-title` still labels the value axis (under the numbers), and `y-min` / `y-max` still bound the value axis. Combines with `stacked: true` for horizontal stacked bars; too many categories to keep bars at least 2pt thick — or to give every label a line of its own — draws the "Chart too small" placeholder with a warning. The horizontal renderer draws bars only, so a per-series `type` or `axis` (a combo or a right-hand axis) is rejected on a horizontal chart.
+**Horizontal bars.** `horizontal: true` turns a bar chart on its side: categories run down the left axis in data order (first row at the top) and values run left-to-right from the zero baseline along the bottom axis. Use it for ranked lists and long category names, which vertical bars have to thin or truncate. Category labels are right-aligned against the axis, truncated when they need more than 35% of the chart width. The option names keep their meaning rather than their position: `x-title` still labels the category axis (drawn down the left side), `y-title` still labels the value axis (under the numbers), and `y-min` / `y-max` still bound the value axis. Combines with `stacked: true` for horizontal stacked bars; too many categories to keep bars at least 2pt thick - or to give every label a line of its own - draws the "Chart too small" placeholder with a warning. The horizontal renderer draws bars only, so a per-series `type` or `axis` (a combo or a right-hand axis) is rejected on a horizontal chart.
 
 ```js
 chart({
@@ -970,7 +970,7 @@ totals(
 //   attr.grid    = ["1fr", "auto", "auto", "auto"] ← same grid as the table
 //   attr.grid-id = "gid-…"                          ← matches the table's id
 //   child 0: label → colspan: 3  (right-aligned, spans Description + Qty + Price)
-//   child 1: value → colspan: 1  (right-aligned, Amount column — auto-sized via grid-id)
+//   child 1: value → colspan: 1  (right-aligned, Amount column - auto-sized via grid-id)
 ```
 
 Two things make the value column align with the table's Amount column:
@@ -978,7 +978,7 @@ Two things make the value column align with the table's Amount column:
 1. **Same `attr.grid`.** Both rows declare the same column tokens, so a fixed/percent token in the last slot resolves identically.
 2. **Same `attr.grid-id`.** A deterministic id derived from the `cols` array. The engine groups every row sharing it and resolves their `auto`/`fr` columns _together_, so the value column lines up even when it's `"auto"` (e.g. a Balance column sized to its data).
 
-`table()` and `totals(rows, cols)` set `grid-id` for you. You only need to think about it when hand-writing rows that should join an existing table's group — set `attr["grid-id"]` to the same string the builders generated, or stamp your own consistent id across all rows of the table.
+`table()` and `totals(rows, cols)` set `grid-id` for you. You only need to think about it when hand-writing rows that should join an existing table's group - set `attr["grid-id"]` to the same string the builders generated, or stamp your own consistent id across all rows of the table.
 
 ### Manual grid+colspan
 
@@ -998,12 +998,12 @@ r(
 
 - `grid` is set on `r()` (the row) as an array of width strings
 - `colspan` is set on `col()` children (default 1)
-- Children don't need explicit `width` — the grid determines their width
+- Children don't need explicit `width` - the grid determines their width
 - The sum of all colspan values should equal the number of grid entries
 
 ### Row spans
 
-`rowspan` makes a cell occupy several table rows. It is set on the cell, like `colspan`, and works across a run of consecutive sibling `r({ grid })` rows that share the same `attr.grid` — the grid is required, because the covered rows have no other way to know which columns the span owns. The covered rows simply omit that column's cell. `table()` emits exactly this run, but its cells have no `rowspan` slot, so write the rows by hand when you need a span.
+`rowspan` makes a cell occupy several table rows. It is set on the cell, like `colspan`, and works across a run of consecutive sibling `r({ grid })` rows that share the same `attr.grid` - the grid is required, because the covered rows have no other way to know which columns the span owns. The covered rows simply omit that column's cell. `table()` emits exactly this run, but its cells have no `rowspan` slot, so write the rows by hand when you need a span.
 
 ```javascript
 // A 3-column, 3-row table whose first column is one cell spanning all rows.
@@ -1034,21 +1034,21 @@ col(
 - `rowspan` clamps to the rows that exist. The catalog validator reports a span that runs past the last row of its run as an error (`rowspan-out-of-range`), an unusable value as `rowspan-invalid`, and a span on a row that is not part of a table run as a warning.
 - In the tagged PDF the origin cell carries `/RowSpan n` (and `/ColSpan n` when it also uses `colspan`).
 
-**Grid token forms:** numbers / `"<n>pt"` (fixed points), `"<n>%"` (percent of row), `"auto"` (sizes to the widest content in that column), `"auto-stretch"` (like `auto`, but the widest such column in the row claims any surplus space — what `table()` writes for omitted widths), and `"<n>fr"` (shares the remaining surplus proportionally — `"1fr"` and `"2fr"` split 1:2). Mix freely: `["120pt", "auto", "1fr"]` pins the first column, sizes the second to its content, and lets the third take whatever's left.
+**Grid token forms:** numbers / `"<n>pt"` (fixed points), `"<n>%"` (percent of row), `"auto"` (sizes to the widest content in that column), `"auto-stretch"` (like `auto`, but the widest such column in the row claims any surplus space - what `table()` writes for omitted widths), and `"<n>fr"` (shares the remaining surplus proportionally - `"1fr"` and `"2fr"` split 1:2). Mix freely: `["120pt", "auto", "1fr"]` pins the first column, sizes the second to its content, and lets the third take whatever's left.
 
 > **Rule for line-item tables: omit widths and let `table()` pick `auto` for every column, with the widest column auto-promoted to absorb surplus.** To align a column without sizing it, pass `null` (or `""`) in the width slot: `["Qty", null, "right"]`. The same applies to the matching cell and to `totals(rows, cols)`. Equivalently, write `["1fr", "auto", "auto", "auto"]` by hand. Never use `"%"` widths on Qty / Unit Price / Rate / Amount / SKU / Date.
 >
-> The canonical 4-column invoice — Description + three numeric columns — can be written as `[["Description"], ["Qty", null, "right"], ["Unit Price", null, "right"], ["Amount", null, "right"]]`. Same pattern for receipts, quotes, statements, time-tracking tables, anything with a description + numbers shape. Write `null` for an omitted width, never `undefined` — the DSL sandbox has no `undefined` binding, so naming it fails the script.
+> The canonical 4-column invoice, Description + three numeric columns, can be written as `[["Description"], ["Qty", null, "right"], ["Unit Price", null, "right"], ["Amount", null, "right"]]`. Same pattern for receipts, quotes, statements, time-tracking tables, anything with a description + numbers shape. Write `null` for an omitted width, never `undefined` - the DSL sandbox has no `undefined` binding, so naming it fails the script.
 
-Why this matters: sizing a numeric column with a fixed percent (e.g. `"10%"` for Unit Price, `"15%"` for Total) is the most common authoring trap. If any data row's value is wider than the slot, the cell wraps onto two lines with the visible text sitting at the bottom of the row, breaking the column's vertical alignment with its neighbours. The grid coordinator resolves `auto`/`fr`/`auto-stretch` widths consistently across the header, every data row, and the totals strip, so there is no upside to defensive percentages and a real downside when data outgrows them. Percents belong in two-up summary blocks (`["55%", "45%"]`) and other true layout splits — not in line-item tables.
+Why this matters: sizing a numeric column with a fixed percent (e.g. `"10%"` for Unit Price, `"15%"` for Total) is the most common authoring trap. If any data row's value is wider than the slot, the cell wraps onto two lines with the visible text sitting at the bottom of the row, breaking the column's vertical alignment with its neighbours. The grid coordinator resolves `auto`/`fr`/`auto-stretch` widths consistently across the header, every data row, and the totals strip, so there is no upside to defensive percentages and a real downside when data outgrows them. Percents belong in two-up summary blocks (`["55%", "45%"]`) and other true layout splits - not in line-item tables.
 
 ---
 
 ## Template Variables
 
-- **Simple:** `"{{fieldName}}"` — resolves from data
-- **Nested:** `"{{customer.name}}"` — dot notation
-- **Loop:** `each("item in items", ...)` — iterates arrays
+- **Simple:** `"{{fieldName}}"` - resolves from data
+- **Nested:** `"{{customer.name}}"` - dot notation
+- **Loop:** `each("item in items", ...)` - iterates arrays
 - **Loop context:** `{{@index}}` (0-based), `{{@first}}`, `{{@last}}`. Negate
   with `!@first` / `!@last` (works inside `when("…")` expressions too).
 - **Conditional:** `when("discount > 0", ...)`
@@ -1078,7 +1078,7 @@ Examples:
 - `"{{amount | number | currency}}"` → `"$1,234.50"` (filters chain, applied left to right)
 
 **Doc-wide default.** Pass `currency` in the `doc({ … })` options to set the
-default for bare `{{ x | currency }}` calls — useful for whole-document
+default for bare `{{ x | currency }}` calls - useful for whole-document
 locales (e.g. an Australian invoice). Per-call overrides still win.
 
 ```js
@@ -1103,7 +1103,7 @@ payload.
 with date-like names (`date`, `dueDate`, `issued`, `expires`, etc.) are
 automatically formatted to human-readable English (`"10 April 2026"`) before
 rendering. `YYYY-MM` becomes `"April 2026"`. Non-ISO strings pass through
-unchanged. You do not need to pre-format dates — send ISO strings and the
+unchanged. You do not need to pre-format dates - send ISO strings and the
 engine handles it.
 
 ## Style Properties
@@ -1113,34 +1113,34 @@ engine handles it.
 > `"font-size"`, `"font-weight"`, `"line-height"`, `"background-color"`,
 > `"border-color"`, `"border-radius"`, `"text-decoration"`. Using camelCase
 > (`fontSize`, `fontWeight`, `backgroundColor`) produces
-> `unknown-style-property` warnings and the styles **will not apply** — the
+> `unknown-style-property` warnings and the styles **will not apply** - the
 > element renders with the default instead. Always quote kebab-case keys:
 > `{ "font-size": 12 }`, not `{ fontSize: 12 }`. There is no `style:`
-> wrapper key — write `col({ "font-size": 12 }, ...)`, never nest the
+> wrapper key - write `col({ "font-size": 12 }, ...)`, never nest the
 > properties under a `style` key; the wrapper form is ignored
 > and the validator reports `unknown-style-property "style"`.
 
-Available in inline style objects (e.g. `col({ "font-size": 12, width: "50%" }, ...)` — kebab-case, not `fontSize`):
+Available in inline style objects (e.g. `col({ "font-size": 12, width: "50%" }, ...)` - kebab-case, not `fontSize`):
 
 <!-- catalog:style-properties-table:start -->
 
 | Property             | Values                                                                                            |
 | -------------------- | ------------------------------------------------------------------------------------------------- |
-| `font-family`        | `"Inter"`, `"NotoSans"`, `"Cousine"` — default: "Inter"; inherits                                 |
-| `font-size`          | number (pt), 4-72 — typical: 8-20. Body: 10. Headings: 14-20. Captions: 8.; default: 10; inherits |
-| `font-weight`        | `"normal"`, `"semibold"`, `"bold"` — default: "normal"; inherits                                  |
-| `font-style`         | `"normal"`, `"italic"` — default: "normal"; inherits                                              |
-| `color`              | hex string — inherits                                                                             |
-| `line-height`        | number, 0.5-3 — typical: 1.0-1.6                                                                  |
-| `letter-spacing`     | number (pt) — typical: 0-3. Small-caps labels: 1-2.; default: 0; inherits                         |
-| `text-transform`     | `"none"`, `"uppercase"`, `"lowercase"`, `"capitalize"` — default: "none"; inherits                |
+| `font-family`        | `"Inter"`, `"NotoSans"`, `"Cousine"` - default: "Inter"; inherits                                 |
+| `font-size`          | number (pt), 4-72 - typical: 8-20. Body: 10. Headings: 14-20. Captions: 8.; default: 10; inherits |
+| `font-weight`        | `"normal"`, `"semibold"`, `"bold"` - default: "normal"; inherits                                  |
+| `font-style`         | `"normal"`, `"italic"` - default: "normal"; inherits                                              |
+| `color`              | hex string - inherits                                                                             |
+| `line-height`        | number, 0.5-3 - typical: 1.0-1.6                                                                  |
+| `letter-spacing`     | number (pt) - typical: 0-3. Small-caps labels: 1-2.; default: 0; inherits                         |
+| `text-transform`     | `"none"`, `"uppercase"`, `"lowercase"`, `"capitalize"` - default: "none"; inherits                |
 | `text-decoration`    | `"underline"`                                                                                     |
 | `width`              | number (pts), `"50%"`, or `"stretch"`                                                             |
 | `max-width`          | number (pts), `"50%"`, or `"stretch"`                                                             |
 | `height`             | number (pts), `"50%"`, or `"stretch"`                                                             |
-| `margin`             | `[t, r, b, l]` or single number — typical: 0-30. Section spacing: 5-10.                           |
-| `padding`            | `[t, r, b, l]` or single number — typical: 0-20                                                   |
-| `align`              | `"left"`, `"center"`, `"right"` — inherits                                                        |
+| `margin`             | `[t, r, b, l]` or single number - typical: 0-30. Section spacing: 5-10.                           |
+| `padding`            | `[t, r, b, l]` or single number - typical: 0-20                                                   |
+| `align`              | `"left"`, `"center"`, `"right"` - inherits                                                        |
 | `valign`             | `"top"`, `"center"`, `"bottom"`                                                                   |
 | `background-color`   | hex string                                                                                        |
 | `border`             | `[t, r, b, l]` or single number                                                                   |
@@ -1151,18 +1151,18 @@ Available in inline style objects (e.g. `col({ "font-size": 12, width: "50%" }, 
 | `border-color`       | hex string                                                                                        |
 | `border-radius`      | number (pt)                                                                                       |
 | `column-span`        | `"all"`                                                                                           |
-| `orphans`            | number — typical: 1-3; default: 1                                                                 |
-| `widows`             | number — typical: 1-3; default: 1                                                                 |
-| `min-presence-ahead` | number (pt) — typical: 30-80. Headings: 40-60.; default: 0                                        |
+| `orphans`            | number - typical: 1-3; default: 1                                                                 |
+| `widows`             | number - typical: 1-3; default: 1                                                                 |
+| `min-presence-ahead` | number (pt) - typical: 30-80. Headings: 40-60.; default: 0                                        |
 | `opacity`            | number, 0-1                                                                                       |
-| `overflow`           | `"visible"`, `"hidden"` — default: "visible"                                                      |
-| `position`           | `"relative"`, `"absolute"` — default: "relative"                                                  |
+| `overflow`           | `"visible"`, `"hidden"` - default: "visible"                                                      |
+| `position`           | `"relative"`, `"absolute"` - default: "relative"                                                  |
 | `top`                | number (pt)                                                                                       |
 | `left`               | number (pt)                                                                                       |
 | `right`              | number (pt)                                                                                       |
 | `bottom`             | number (pt)                                                                                       |
-| `z-index`            | number — default: 0                                                                               |
-| `transform`          | { rotate?: number (degrees), translate?: [x, y] } — applied around the element centre             |
+| `z-index`            | number - default: 0                                                                               |
+| `transform`          | { rotate?: number (degrees), translate?: [x, y] } - applied around the element centre             |
 
 <!-- catalog:style-properties-table:end -->
 
@@ -1172,7 +1172,7 @@ Available in inline style objects (e.g. `col({ "font-size": 12, width: "50%" }, 
 > / `padding-left`. Per-side spacing is the box form:
 > `margin: [top, right, bottom, left]` / `padding: [t, r, b, l]` (or a
 > single number for all four sides). There is also no `gap` style
-> property — vertical spacing between elements is the `gap(height?)`
+> property - vertical spacing between elements is the `gap(height?)`
 > function.
 
 Units are points (1pt = 1/72 inch). A4 = 595 x 842pt.
@@ -1185,7 +1185,7 @@ Custom styles can extend the standard kit via `doc({ styles: { ".custom": { "fon
 
 > **Per-doc-type assembly skeletons live in
 > [`/skills/pdf-recipes.md`](https://makespdf.com/skills/pdf-recipes.md).**
-> Fetch that file when you need to author a specific document type —
+> Fetch that file when you need to author a specific document type -
 > Invoice, Receipt, Quote, Statement, Letter, or CV. The recipes are
 > self-contained and use only DSL covered in this main skill. Below: a
 > short stub kept inline for the most common case (Invoice) so a quick
@@ -1218,7 +1218,7 @@ For line-item tables (description + numeric columns), default to one stretch + a
 - 4-col: `["1fr", "auto", "auto", "auto"]` ← canonical invoice grid
 - 5-col: `["1fr", "auto", "auto", "auto", "auto"]`
 
-Percent grids (`["50%", "25%", "25%"]`) are only appropriate when every column is a layout panel rather than a data column — e.g. a two-up address block, a three-up KPI strip. The static checks treat `"%"` widths on numeric headers (Qty, Price, Amount, …) as errors, and a stretch header (Description, Item, …) without a `1fr`/`auto` companion as a warning.
+Percent grids (`["50%", "25%", "25%"]`) are only appropriate when every column is a layout panel rather than a data column - e.g. a two-up address block, a three-up KPI strip. The static checks treat `"%"` widths on numeric headers (Qty, Price, Amount, …) as errors, and a stretch header (Description, Item, …) without a `1fr`/`auto` companion as a warning.
 
 ### Dense tables (6+ columns)
 
@@ -1232,18 +1232,18 @@ Options, in order of preference:
    `{ "font-size": 8 }` inline. Don't extend `.table-cell` or `.table-header`
    here: the cell already has those styles, so the padding and border would
    apply twice.
-2. **Switch to landscape** — `doc({ size: "A4", ... })` has no landscape
+2. **Switch to landscape** - `doc({ size: "A4", ... })` has no landscape
    flag; use `size: "A3"` portrait (~760pt) or reduce page `padding` to 20
    to reclaim ~20pt per side.
-3. **Merge or drop columns** — e.g. combine "Unit Price" and "Unit" into a
+3. **Merge or drop columns** - e.g. combine "Unit Price" and "Unit" into a
    single cell ("$750.00 / PCS"); move HS Code to a secondary row below
    the description via `text(bold("HS "), muted("950630"))`.
 
 When you do use percent widths (layout panels, not line-item tables), the `cols` array sum should be exactly `100%`. Mis-summed grids render but
-leave gaps or overflow — the validator flags this as `grid-sum-mismatch`. Grids built from `auto` / `1fr` don't need to sum to anything.
+leave gaps or overflow - the validator flags this as `grid-sum-mismatch`. Grids built from `auto` / `1fr` don't need to sum to anything.
 Dense tables on narrow portrait pages are flagged as `dense-table-hint`,
 and obviously-too-long text in a constrained cell as `likely-wrap`. The
-wrap check is heuristic (estimates glyph width as ~0.5 × em) — bold /
+wrap check is heuristic (estimates glyph width as ~0.5 × em) - bold /
 condensed / non-Latin text may over- or under-trigger, so treat it as a
 pointer, not a verdict.
 
@@ -1255,15 +1255,15 @@ will wrap inside the 40% column and push the header taller than intended.
 Two fixes:
 
 - **Stack title above company:** skip `minHdr()` and write the two lines
-  as separate rows — `r(col(s({ class: "heading" }, "COMMERCIAL INVOICE")))`
+  as separate rows - `r(col(s({ class: "heading" }, "COMMERCIAL INVOICE")))`
   then `r(col({ align: "right" }, s({ "font-size": 14, "font-weight": "bold" }, "{{company.name}}")))`.
 - **Shrink the company type ramp:** pass an inline Element instead of a
-  string — `minHdr("INVOICE", s({ "font-size": 12, "font-weight": "bold" }, "{{company.name}}"))`.
+  string - `minHdr("INVOICE", s({ "font-size": 12, "font-weight": "bold" }, "{{company.name}}"))`.
 
 ### Bookmarks (document outline)
 
 Any element (page, column, row, text, span, img) accepts a `bookmark`
-attr — either a plain title string or `{ title, expanded? }`. Bookmarks
+attr - either a plain title string or `{ title, expanded? }`. Bookmarks
 become entries in the viewer's "Bookmarks" panel, and nesting is inferred
 from the element tree: a bookmark on a child becomes a child of the
 bookmark on its nearest bookmark-bearing ancestor.
@@ -1282,12 +1282,12 @@ doc(
 
 Adding even one bookmark sets `/PageMode /UseOutlines` on the catalog so
 Acrobat and Preview open the outline panel by default. Keep titles
-terse — viewers truncate long labels.
+terse - viewers truncate long labels.
 
 ### Internal `#anchor` links
 
 Any element accepts an `id` attr that becomes an internal destination.
-Pass `#id` as the href to `link()` to jump to it — useful for
+Pass `#id` as the href to `link()` to jump to it - useful for
 tables-of-contents, "see Appendix A" cross-references, and
 footnote-style back-links.
 
@@ -1300,9 +1300,10 @@ doc(
 ```
 
 External URLs (`link("https://…", "…")`) keep working exactly as before
-— only hrefs starting with `#` resolve to internal destinations.
-Unknown ids fall through as external URIs so broken references are
-visible, not silent.
+
+- only hrefs starting with `#` resolve to internal destinations.
+  Unknown ids fall through as external URIs so broken references are
+  visible, not silent.
 
 Link targets are limited to `http`, `https` and `mailto` (plus internal
 `#anchor` links). A link with any other scheme (`javascript:`, `file:`,
@@ -1318,13 +1319,13 @@ badges, and watermarks. Absolute elements don't inflate parent heights and
 don't push siblings around.
 
 Supported style keys: `position`, `top`, `left`, `right`, `bottom`, `width`,
-`z-index` (paint order — higher paints on top), `opacity` (0–1),
+`z-index` (paint order - higher paints on top), `opacity` (0–1),
 `transform: { rotate: deg, translate: [dx, dy] }` (rotation pivots around
 the element centre), `page-repeat: true` (clone onto every page for
 watermarks).
 
-`translate` is applied in the element's own frame **before** the rotation —
-CSS transform-list order, `transform: rotate(θ) translate(dx, dy)` — so the
+`translate` is applied in the element's own frame **before** the rotation -
+CSS transform-list order, `transform: rotate(θ) translate(dx, dy)` - so the
 offset is carried around by the rotation: `{ rotate: 30, translate: [40, 60] }`
 shifts the stamp by the rotated vector (about `+4.6, +72`), not by
 `+40, +60`. Use `top` / `left` when you want a plain page-space offset.
@@ -1381,7 +1382,7 @@ page.
 
 `ftrPages()` renders a single row with a top border and 5pt top/bottom
 padding. The blank strip below it is the page's bottom padding (default
-30pt). If the footer feels airy, set `doc({ padding: 20 }, ...)` — that
+30pt). If the footer feels airy, set `doc({ padding: 20 }, ...)` - that
 trims 10pt from all four edges without affecting the footer bar itself.
 
 ---
@@ -1396,7 +1397,7 @@ trims 10pt from all four edges without affecting the footer bar itself.
 - **Alignment:** Right-align all numbers and monetary values. Left-align all text. When the original shows a company/sender address in the top-right, right-align that entire block by putting "align": "right" on the PARENT COLUMN (not on spans or classes). Right-alignment must always be set on the column container -- it is inherited by children.
 - **Vertical space budget:** A4 = 842pt. After page padding (30pt x 2) and footer (~25pt), you have ~757pt of usable content height. BEFORE finalizing, estimate total height: count sections, multiply by average height (~60-80pt for text sections, ~25pt per table row), add all inter-section margins. If the estimate exceeds 757pt, reduce section margins to 5-8pt and use smaller font sizes (body 9pt, table cells 8pt).
 - **Page efficiency:** A single-page original must render as a single page, so default to tight spacing: 5-8pt inter-section margins for documents with 7+ top-level sections, 5-10pt otherwise.
-- **Logos:** Reference an uploaded asset via `img({ src: "asset:<id>", alt: "<company> logo", width: 120, height: 48 })`. The object form also accepts `{ src, alt }` without dimensions when the asset size is unknown; `alt` is the accessible description. Users upload logos / signatures / stamps once at `/settings/assets` and reference them by stable opaque id. SVG and PNG/JPEG all work; bytes are owner-scoped (someone else's `asset:<id>` resolves to a placeholder). Set explicit `width` (80–120pt for invoice headers) so the image scales predictably. If no asset is available, fall back to a text placeholder at 14–16pt max — the logo is a small brand mark, not a giant heading. Avoid raw `https://` image URLs: they break when the host goes down and add latency to every render.
+- **Logos:** Reference an uploaded asset via `img({ src: "asset:<id>", alt: "<company> logo", width: 120, height: 48 })`. The object form also accepts `{ src, alt }` without dimensions when the asset size is unknown; `alt` is the accessible description. Users upload logos / signatures / stamps once at `/settings/assets` and reference them by stable opaque id. SVG and PNG/JPEG all work; bytes are owner-scoped (someone else's `asset:<id>` resolves to a placeholder). Set explicit `width` (80–120pt for invoice headers) so the image scales predictably. If no asset is available, fall back to a text placeholder at 14–16pt max - the logo is a small brand mark, not a giant heading. Avoid raw `https://` image URLs: they break when the host goes down and add latency to every render.
 - **Totals alignment:** When the original shows totals labels and values in separate columns aligned with the table, ALWAYS use M6 (row with empty + label + value columns). Only use M7 (combined) when the original clearly shows "Label: $value" as a single right-aligned text block.
 <!-- catalog:design-principles:end -->
 
@@ -1408,8 +1409,8 @@ trims 10pt from all four edges without affecting the footer bar itself.
 4. **Row children need explicit widths** summing to ~100%.
 5. **Text content in `s()` spans.**
 6. **Always include `ftrPages()`** for page numbers.
-7. **Use `table()` for data tables** — it handles header + loop automatically.
-8. **Pass `cols` to `totals()`** so totals rows align with the table via grid+colspan. Exception: when labels are long (>8 chars — "Interest Earned", "Closing Balance") and the N-2 column is narrow (<20%), omit `cols` so the label gets the default 25% width instead of wrapping.
+7. **Use `table()` for data tables** - it handles header + loop automatically.
+8. **Pass `cols` to `totals()`** so totals rows align with the table via grid+colspan. Exception: when labels are long (>8 chars - "Interest Earned", "Closing Balance") and the N-2 column is narrow (<20%), omit `cols` so the label gets the default 25% width instead of wrapping.
 9. **Only valid tags.** No HTML tags (`div`, `table`, `tr`, `td`, `p`, `h1`, etc.).
 10. **No images unless data contains image URLs.**
 11. **Verify the rendered PDF, not just the validator.** See §Post-render verification.
@@ -1418,47 +1419,47 @@ trims 10pt from all four edges without affecting the footer bar itself.
 
 Builder call shapes that look valid but fail or render wrong, with the safe spelling for each.
 
-- **`s()` 3-arg form works:** `s(".label", { "font-size": 10 }, "Hello")` merges the style into the span's `attr`. When in doubt, prefer the inline form `s({ class: "label", "font-size": 10 }, "Hello")` — both are equivalent. Never write `s("italic", "…")` / `s("bold", "…")` / `s("mono", "…")` / `s("link", "…")` — those throw. Use the helpers `italic(...)` / `bold(...)` / `mono(...)` / `link(...)`, or the class form `s(".italic", "…")`.
-- **`col(width, attr, ...kids)` / `r(width, attr, ...kids)` work:** `col("40%", { align: "right" }, s("x"))` is valid. `col({ width: "40%", align: "right" }, s("x"))` is also valid and reads more clearly — pick the form that matches the rest of the file.
-- **Class shorthand `".foo"` only works as the FIRST arg.** `s(".foo", …)` is fine; `col(".foo", …)` is fine. But `col("50%", ".foo", …)` does NOT apply the class — `.foo` falls through to kids and renders as literal text. The validator rule `class-string-as-child` now catches this. Use `col("50%", { class: "foo" }, …)` or `col({ width: "50%", class: "foo" }, …)` instead.
-- **Border shorthand:** prefer the string form `border: "1px solid #000"` or the tuple form `border: [1, 1, 1, 1]` + separate `"border-color": "#000"`. **Do not** write `border: [1, "solid", "#000"]` — that mixes widths and colours and renders silently wrong.
-- **Percent grids must sum to 100%.** Only relevant if you're using percents — line-item tables should use `["1fr", "auto", "auto", …]` instead, which never needs to sum. When you do use percents (layout panels), mismatches become `grid-sum-mismatch` warnings; e.g. a 5-column percent grid should be `["40%", "20%", "10%", "10%", "20%"]`, not `["40%", "8%", "10%", "16%", "16%"]`.
+- **`s()` 3-arg form works:** `s(".label", { "font-size": 10 }, "Hello")` merges the style into the span's `attr`. When in doubt, prefer the inline form `s({ class: "label", "font-size": 10 }, "Hello")` - both are equivalent. Never write `s("italic", "…")` / `s("bold", "…")` / `s("mono", "…")` / `s("link", "…")` - those throw. Use the helpers `italic(...)` / `bold(...)` / `mono(...)` / `link(...)`, or the class form `s(".italic", "…")`.
+- **`col(width, attr, ...kids)` / `r(width, attr, ...kids)` work:** `col("40%", { align: "right" }, s("x"))` is valid. `col({ width: "40%", align: "right" }, s("x"))` is also valid and reads more clearly - pick the form that matches the rest of the file.
+- **Class shorthand `".foo"` only works as the FIRST arg.** `s(".foo", …)` is fine; `col(".foo", …)` is fine. But `col("50%", ".foo", …)` does NOT apply the class - `.foo` falls through to kids and renders as literal text. The validator rule `class-string-as-child` now catches this. Use `col("50%", { class: "foo" }, …)` or `col({ width: "50%", class: "foo" }, …)` instead.
+- **Border shorthand:** prefer the string form `border: "1px solid #000"` or the tuple form `border: [1, 1, 1, 1]` + separate `"border-color": "#000"`. **Do not** write `border: [1, "solid", "#000"]` - that mixes widths and colours and renders silently wrong.
+- **Percent grids must sum to 100%.** Only relevant if you're using percents - line-item tables should use `["1fr", "auto", "auto", …]` instead, which never needs to sum. When you do use percents (layout panels), mismatches become `grid-sum-mismatch` warnings; e.g. a 5-column percent grid should be `["40%", "20%", "10%", "10%", "20%"]`, not `["40%", "8%", "10%", "16%", "16%"]`.
 - **Preserve input data types.** If the input `sampleData.items[0].qty` is a number, keep it a number in the generated `sampleData`. Stringifying numerics (e.g. `qty: "2"` instead of `qty: 2`) breaks `| currency` / `| number` filters and arithmetic in expressions.
-- **No ES default parameters in arrows.** The DSL executor does not support default-parameter syntax — `(s, n = 8) => …` throws `Cannot evaluate AssignmentPattern`. Drop the default and pass the value at each call site, or hoist a separate helper. (String methods like `padStart` are unavailable in DSL scripts too — pre-format values in `sampleData`.) Rest params (`...args`) are not supported either — declare each parameter explicitly (spread at the call site, e.g. `f(...[1, 2])`, still works).
-- **DSL scripts run a restricted JS subset.** No `for` / `while` / `do-while` / `for-of` / `for-in` loops (repeat content with `each("x in xs", …)` over a `sampleData` array, written out literally); no `switch` (use `if`/`else`, or `when()` / `elseWhen()` / `otherwise()` for conditional content); no method calls such as `xs.map(…)` or `s.padStart(…)` (use `each()` for repetition, `| currency` / `| number` filters or pre-formatted `sampleData` for formatting); no `Array.from` / `Array.of` / `Object.*` / `JSON.*` globals (shape `sampleData` with literals and read fields directly); no destructuring, no rest params (`...args` — declare parameters explicitly), `try`/`catch`, `++`/`--` (write `i = i + 1`), `new`, or optional chaining `?.` (use a ternary or `&&` guard). What DOES work: `const`/`let`, `if`/`else`, ternaries, arrow functions and `function` declarations, template literals, spread (at call sites and in literals), property reads (`item.name`, `rows[0]`, `xs.length`), and the builder functions. Violations throw `DSL execution failed: …` with the supported alternative named.
-- **`transform` is an object, not a CSS string.** Write `transform: { rotate: 45 }` or `transform: { rotate: -18, translate: [0, 20] }` — **not** `transform: "rotate(45deg)"`. The string form is silently ignored (rotation falls back to 0°). See §Stamps & watermarks for the full spec. Also: `transform` only applies to `position: "absolute"` elements; setting it on an in-flow row/column does nothing.
-- **`pageNum()` returns an array, not a single node.** It expands to `["Page ", thisPage(), " of ", totalPages()]` — four kids. Wrapping it in `s({...}, pageNum())` makes the span's `kids[0]` an array and fails the catalog validator with `"span" has an array in kids[0]`. Always use `ftrPages("…footer text…")` (the helper spreads the kids correctly) or, if you genuinely need a custom footer, spread: `s({...}, ...pageNum())`.
+- **No ES default parameters in arrows.** The DSL executor does not support default-parameter syntax - `(s, n = 8) => …` throws `Cannot evaluate AssignmentPattern`. Drop the default and pass the value at each call site, or hoist a separate helper. (String methods like `padStart` are unavailable in DSL scripts too - pre-format values in `sampleData`.) Rest params (`...args`) are not supported either - declare each parameter explicitly (spread at the call site, e.g. `f(...[1, 2])`, still works).
+- **DSL scripts run a restricted JS subset.** No `for` / `while` / `do-while` / `for-of` / `for-in` loops (repeat content with `each("x in xs", …)` over a `sampleData` array, written out literally); no `switch` (use `if`/`else`, or `when()` / `elseWhen()` / `otherwise()` for conditional content); no method calls such as `xs.map(…)` or `s.padStart(…)` (use `each()` for repetition, `| currency` / `| number` filters or pre-formatted `sampleData` for formatting); no `Array.from` / `Array.of` / `Object.*` / `JSON.*` globals (shape `sampleData` with literals and read fields directly); no destructuring, no rest params (`...args` - declare parameters explicitly), `try`/`catch`, `++`/`--` (write `i = i + 1`), `new`, or optional chaining `?.` (use a ternary or `&&` guard). What DOES work: `const`/`let`, `if`/`else`, ternaries, arrow functions and `function` declarations, template literals, spread (at call sites and in literals), property reads (`item.name`, `rows[0]`, `xs.length`), and the builder functions. Violations throw `DSL execution failed: …` with the supported alternative named.
+- **`transform` is an object, not a CSS string.** Write `transform: { rotate: 45 }` or `transform: { rotate: -18, translate: [0, 20] }` - **not** `transform: "rotate(45deg)"`. The string form is silently ignored (rotation falls back to 0°). See §Stamps & watermarks for the full spec. Also: `transform` only applies to `position: "absolute"` elements; setting it on an in-flow row/column does nothing.
+- **`pageNum()` returns an array, not a single node.** It expands to `["Page ", thisPage(), " of ", totalPages()]` - four kids. Wrapping it in `s({...}, pageNum())` makes the span's `kids[0]` an array and fails the catalog validator with `"span" has an array in kids[0]`. Always use `ftrPages("…footer text…")` (the helper spreads the kids correctly) or, if you genuinely need a custom footer, spread: `s({...}, ...pageNum())`.
 - **Don't repeat `.table-header` or `.table-cell` on a cell's content.** `table()`, `th()` and `td()` already put those classes on the cell, so `[s(".table-header", "SKU"), "auto"]` applies the padding and border twice. Write `["SKU", "auto"]`. To style the content, use a different class or inline styles: `[s({ color: "#666" }, "SKU"), "auto"]`.
-- **Never pass a style object or an array as a _child_.** `s("{{x}}", { align: "right" })` puts the object into the span's `kids` and fails validation with `invalid-child` — a style object only works as the FIRST arg (`s({ align: "right" }, "{{x}}")`). The same rule covers tuples: each `table()` cell must be `[content, width, align?]`, not bare `content` (see `object is not iterable` below). Arrays of nodes must be spread — `s({...}, ...pageNum())`, never `s({...}, pageNum())`. (`each()` / `when()` already flatten their kids, so no spread is needed there.)
+- **Never pass a style object or an array as a _child_.** `s("{{x}}", { align: "right" })` puts the object into the span's `kids` and fails validation with `invalid-child` - a style object only works as the FIRST arg (`s({ align: "right" }, "{{x}}")`). The same rule covers tuples: each `table()` cell must be `[content, width, align?]`, not bare `content` (see `object is not iterable` below). Arrays of nodes must be spread - `s({...}, ...pageNum())`, never `s({...}, pageNum())`. (`each()` / `when()` already flatten their kids, so no spread is needed there.)
 
 ## Common Errors & Fixes
 
-- **`object is not iterable`** — you passed a bare Element where a tuple
+- **`object is not iterable`** - you passed a bare Element where a tuple
   was expected, usually in `table()` cells. Each cell must be
   `[content, width, align?]`, not just `content`. Content itself can be a
   string, an Element, or an array of either.
-- **A `text(...)` block renders as one tall line or shows no emphasis** —
+- **A `text(...)` block renders as one tall line or shows no emphasis** -
   you nested `text()` inside a molecule that already accepts inline
   Elements (e.g. `td(text(bold("X")), "20%")`). Drop the `text()` wrapper
   and pass the span(s) directly: `td(bold("X"), "20%")` or
   `td([bold("Qty: "), "25"], "20%")`.
-- **Row children overflow or leave a gap** — `grid` / cell widths don't
+- **Row children overflow or leave a gap** - `grid` / cell widths don't
   sum to 100%. Recalculate; the validator flags this as `grid-sum-mismatch`
   when percent widths fall outside 98–102%.
-- **A numeric column looks left-aligned when you asked for right** —
+- **A numeric column looks left-aligned when you asked for right** -
   `align` must be on the `col()` (or the cell tuple's 3rd slot), not on
   the inner `span`. Column `align` is inherited by children.
-- **Header wraps onto two lines** — see "Headers with long company names"
+- **Header wraps onto two lines** - see "Headers with long company names"
   above. `minHdr()` gives the company 40% of the row; long names need a
   stacked layout or a smaller font size.
-- **Table looks cramped at 9 columns** — see "Dense tables (6+ columns)".
+- **Table looks cramped at 9 columns** - see "Dense tables (6+ columns)".
   Drop to 8pt or reduce column count before tweaking widths.
-- **Monetary values render raw (e.g. `$13740` instead of `$13,740.00`)** —
+- **Monetary values render raw (e.g. `$13740` instead of `$13,740.00`)** -
   use the `currency` filter: `{{amount | currency}}`. See §Template Filters.
-- **A cell renders the literal string `undefined`** — an expression
+- **A cell renders the literal string `undefined`** - an expression
   evaluated to `undefined`. Either the variable path is wrong, or you tried
   an unsupported method call like `{{amount.toFixed(2)}}`. Method calls are
-  not supported — use `| currency` / `| number`, or pre-format in the data.
+  not supported - use `| currency` / `| number`, or pre-format in the data.
 
 ## Validation Checklist
 
@@ -1476,21 +1477,22 @@ Before outputting, verify:
 ## Post-render verification
 
 The checklist above and `/api/v1/preview/validate` are both **pre-render**
-— they can't tell you that a `{{variable}}` evaluated to `undefined`, that
-a loop produced zero rows, or that a layout budget pushed content off the
-page. After calling `/api/v1/preview`, verify the PDF _content_ before
-handing it back.
+
+- they can't tell you that a `{{variable}}` evaluated to `undefined`, that
+  a loop produced zero rows, or that a layout budget pushed content off the
+  page. After calling `/api/v1/preview`, verify the PDF _content_ before
+  handing it back.
 
 1. **Extract the text.** `pdftotext -layout output.pdf -` (or `mutool draw
 -F text`, or `qpdf --qdf` + grep for `Tj`). Any tool that reads the
-   actual rendered text — not the DSL — will do.
+   actual rendered text, not the DSL, will do.
 2. **Look for these red flags in the extracted text:**
    - The literal strings `undefined`, `NaN`, `null`, `[object Object]`
      anywhere in the output.
    - Loop-driven sections with fewer rows than your input array (you sent
      14 transactions, the table shows 0 or 3).
    - Monetary values that look unformatted (`$13740` where you wanted
-     `$13,740.00`) — see §Template Filters.
+     `$13,740.00`) - see §Template Filters.
    - Blank cells in positions that should be populated.
 3. **Diff input vs. output.** Every meaningful value you sent should
    appear somewhere in the extracted text, allowing for formatting
@@ -1551,7 +1553,7 @@ const sampleData = {
   company: { name: "Acme Corp", address: "123 Main St", city: "San Francisco, CA 94102" },
   customer: { name: "Jane Smith", address: "456 Oak Ave", city: "Portland, OR 97201" },
   items: [
-    { description: "Consulting — March 2026", qty: 40, price: 150.0, amount: 6000.0 },
+    { description: "Consulting - March 2026", qty: 40, price: 150.0, amount: 6000.0 },
     { description: "Travel expenses", qty: 1, price: 450.0, amount: 450.0 },
   ],
   subtotal: 6450.0,
@@ -1581,24 +1583,24 @@ When the user hands you an image or PDF and asks you to reproduce it (not design
   fix → repeat until page count, text content, and layout all match
 ```
 
-Never hand the template back without running `makespdf preview` at least once. The rendered PDF is the only ground truth for what your DSL actually produces — reasoning about it in your head is not enough.
+Never hand the template back without running `makespdf preview` at least once. The rendered PDF is the only ground truth for what your DSL actually produces - reasoning about it in your head is not enough.
 
-### Step 1 — Classify and pick a recipe
+### Step 1 - Classify and pick a recipe
 
-Identify the document type (invoice, receipt, quote, statement, letter, CV, report) and pick the matching recipe from the Document Recipes section. Recipes constrain _assembly order_ — header → metadata → addresses → body → totals → footer. They are the skeleton; you fill in the specifics from the source. If nothing matches (e.g. a scientific poster, a form), compose from the organisms/molecules directly but keep a strict top-down flow.
+Identify the document type (invoice, receipt, quote, statement, letter, CV, report) and pick the matching recipe from the Document Recipes section. Recipes constrain _assembly order_ - header → metadata → addresses → body → totals → footer. They are the skeleton; you fill in the specifics from the source. If nothing matches (e.g. a scientific poster, a form), compose from the organisms/molecules directly but keep a strict top-down flow.
 
-### Step 2 — Extract ground truth from the source
+### Step 2 - Extract ground truth from the source
 
 **The single biggest fidelity unlock is getting exact metrics out of the source, not guessing from pixels.** Your vision alone will miss font sizes by ±2pt and miss subtle weight differences. PDF content-stream operators are exact. Treat extracted font sizes, names, and colors as ground truth, and treat the image as a _layout hint_, not the other way around.
 
 **If the source is a PDF**, try these in order of preference:
 
-- `pdftotext -layout source.pdf -` (poppler) — preserves column structure, exact strings.
-- `pdftotext -bbox-layout source.pdf -` — gives per-word bounding boxes, usable as pseudo-positions.
-- `mutool draw -F text source.pdf` — similar, no poppler dependency.
-- `qpdf --qdf --object-streams=disable source.pdf out.pdf` then grep `Tf` / `Tj` / `TJ` / `rg` operators in the decompressed content stream — exact font sizes and colors when you need them and the above tools aren't available.
+- `pdftotext -layout source.pdf -` (poppler) - preserves column structure, exact strings.
+- `pdftotext -bbox-layout source.pdf -` - gives per-word bounding boxes, usable as pseudo-positions.
+- `mutool draw -F text source.pdf` - similar, no poppler dependency.
+- `qpdf --qdf --object-streams=disable source.pdf out.pdf` then grep `Tf` / `Tj` / `TJ` / `rg` operators in the decompressed content stream - exact font sizes and colors when you need them and the above tools aren't available.
 
-Write the extracted data down in this shape before drafting — it's compact, line-per-run, and survives being pasted into scratch notes:
+Write the extracted data down in this shape before drafting - it's compact, line-per-run, and survives being pasted into scratch notes:
 
 ```
 --- Page 1 (595x842pt) ---
@@ -1614,16 +1616,16 @@ Write the extracted data down in this shape before drafting — it's compact, li
 **If the source is an image only**, your vision is the only source. Compensate by:
 
 - Estimating the _base body size_ first. Most professional documents use 7–10pt body text, not 10–12pt. Pick a base and scale everything else from it: title ~1.8–2.2× base, section headings ~1.1–1.3× base, captions ~0.8× base.
-- Using the rendered preview to self-correct. If your reproduction looks visibly bigger than the original at the same page size, your base guess was too high — drop it by 1pt and re-render.
+- Using the rendered preview to self-correct. If your reproduction looks visibly bigger than the original at the same page size, your base guess was too high - drop it by 1pt and re-render.
 
-### Step 3 — Separate variables from chrome
+### Step 3 - Separate variables from chrome
 
 - Anything that would change between two instances of the same document (numbers, names, dates, line items) becomes a `{{variable}}`. Anything that stays (labels, column headings, footer boilerplate) stays as a literal string.
 - Repeated rows (line items, education entries, transactions) become `each()` loops. Never hardcode array items, even if the source only shows three of them.
 - Page numbers are always `thisPage()` / `totalPages()` tags. Never a literal "Page 1 of 1".
 - Use descriptive camelCase names the end user will recognize (`invoiceNumber`, `items[].description`), not `field1` / `row2`.
 
-### Step 4 — Draft the DSL
+### Step 4 - Draft the DSL
 
 - Compose from the atoms / molecules / organisms already defined in this skill. Don't invent new shapes.
 - Bind each extracted text run to either a literal `s()` or a `{{variable}}`, matching the font size, weight, and color from the ground-truth extraction. Override the standard style kit via inline styles or `doc({ styles: {...} })` when kit defaults don't match.
@@ -1631,14 +1633,14 @@ Write the extracted data down in this shape before drafting — it's compact, li
 - Totals: one row per line (label + right-aligned value) via `totRow()` / `totals()`. Never parallel label-column / value-column layouts.
 - **Completeness rule (hard):** every text run in the ground-truth extraction must appear somewhere in the DSL. Missing a currency suffix, a secondary-currency total, an exchange-rate note, or a fine-print disclaimer is the most common reproduction mistake.
 
-### Step 5 — Populate realistic sampleData
+### Step 5 - Populate realistic sampleData
 
 - Seed `sampleData` with _actual values from the source_, not `"Lorem"`. Real values surface wrapping and overflow that placeholders hide.
 - For arrays, include 2–3 items that reflect the real range of widths (one short description + one long one, one small number + one large one). A loop with one item cannot catch wrapping bugs.
 - If the source has multi-currency, negative values, or long customer names, include those in sampleData so the totals and headers actually get exercised.
 - If you cannot read a value (pure image, illegible), fall back to name-based guesses: `invoiceNumber` → `"INV-001"`, `total` → `550.00`, `date` → today. Preference order: values the user gave you explicitly > values extracted from the source > name-based defaults.
 
-### Step 6 — Preview, validate, compare, iterate
+### Step 6 - Preview, validate, compare, iterate
 
 ```bash
 makespdf preview template.js -o draft.pdf     # render
@@ -1647,19 +1649,19 @@ makespdf validate template.js                 # structural + a11y issues
 
 Then run a three-way compare against the original:
 
-1. **Page count.** Must match. If the draft has more pages than the original, the spacing budget is wrong — reduce all section margins to 5–8pt and drop the base font size by 1pt _before_ fixing anything else. This is the fastest signal you're over-budget.
-2. **Text completeness.** Extract text from `draft.pdf` the same way you extracted it from the source in Step 2 and diff the two lists. Anything in the source missing from the draft is a dropped span — go find it.
+1. **Page count.** Must match. If the draft has more pages than the original, the spacing budget is wrong - reduce all section margins to 5–8pt and drop the base font size by 1pt _before_ fixing anything else. This is the fastest signal you're over-budget.
+2. **Text completeness.** Extract text from `draft.pdf` the same way you extracted it from the source in Step 2 and diff the two lists. Anything in the source missing from the draft is a dropped span - go find it.
 3. **Visual layout.** Rasterize the draft (`pdftoppm -png -r 150 draft.pdf draft`, `sips -s format png draft.pdf --out draft.png`, or whatever image tool your environment has) and eyeball it side-by-side with the source. Look for column widths, alignment, row heights, border weights.
 
 Fix and re-run. Do not return the template to the user until all three checks pass, or until you've called out a documented gap they've accepted.
 
 ### Hard constraints cheat sheet
 
-Reproduction work adds these on top of §Design Principles and §Rules — don't relax those for reproductions:
+Reproduction work adds these on top of §Design Principles and §Rules - don't relax those for reproductions:
 
 - **Title** max `22pt`. **Any other text** max `18pt`. Never larger.
 - **Section-to-section margin** max `10pt` absolute. Values of 15, 20, 25+ are never allowed; if any margin top exceeds 10, reduce it to 8.
-- **Completeness beats elegance.** Every text run from the source — currency suffixes, secondary totals, exchange-rate notes, fine print — must appear in the output.
+- **Completeness beats elegance.** Every text run from the source - currency suffixes, secondary totals, exchange-rate notes, fine print - must appear in the output.
 
 The A4 `~757pt` vertical budget, `thisPage()` / `totalPages()` tags for page numbers, and top-level `ftr()` placement are already covered in §Design Principles and §Rules.
 
@@ -1673,13 +1675,13 @@ The A4 `~757pt` vertical budget, `thisPage()` / `totalPages()` tags for page num
 
 > **Full agent walkthrough lives in
 > [`/skills/pdf-auth.md`](https://makespdf.com/skills/pdf-auth.md).**
-> Read that companion if you don't already have a Bearer token — it
+> Read that companion if you don't already have a Bearer token - it
 > covers the OAuth device flow (RFC 8628), why you should never ask the
 > user for an email and password, and the right error-handling for each
 > step.
 
 Once you have a token, set `Authorization: Bearer <token>` on every
-`/api/v1/*` request. Authentication is the default — every endpoint
+`/api/v1/*` request. Authentication is the default - every endpoint
 requires a token unless it's an explicit carve-out (today: `POST
 /api/v1/pdf/validate` and, when the operator enables it, `POST
 /api/v1/md`). Stale / invalid tokens always 401; the server never
