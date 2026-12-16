@@ -394,7 +394,7 @@ doc({
 }, ...)
 ```
 
-Auto-wraps content in a page, separates header/footer to top-level. Sections render in source order: explicit `page()` elements, plus each run of consecutive loose content (anything that is not a `page()`, `header()`/`footer()`, or a page loop) wrapped in its own auto page (padding `doc({ padding })`, default 30) placed between the explicit pages - nothing is dropped. Headers and footers are hoisted to the top level beside the pages.
+Auto-wraps content in a page, separates header/footer to top-level. Sections render in source order: explicit `page()` elements, plus each run of consecutive loose content (anything that is not a `page()`, `hdr()`/`ftr()`, or a page loop) wrapped in its own auto page (padding `doc({ padding })`, default 30) placed between the explicit pages - nothing is dropped. Headers and footers are hoisted to the top level beside the pages.
 
 **One page per item.** A top-level `each()` / `when()` whose children are all `page()` elements stays at the document root and expands into one page per item - use it to repeat a page template over an array:
 
