@@ -506,6 +506,7 @@ but their explicit `font-size` still wins, which is what you want.
 | `when(expr, ...kids)`                                     | Conditional: `when("discount > 0", ...)`. Supports negation: `when("!@last", s(", "))`                     |
 | `elseWhen(expr, ...kids)`                                 | Else-if branch                                                                                             |
 | `otherwise(...kids)`                                      | Else branch                                                                                                |
+| `pageBreak()`                                             | Force the following content onto a new page (no blank page when it is already at the top)                  |
 
 `each()` produces either block children (rows, columns) or inline children
 (spans) depending on context. Inside `text(each(...))`, each iteration
@@ -1168,6 +1169,7 @@ Available in inline style objects (e.g. `col({ "font-size": 12, width: "50%" }, 
 | `orphans`            | number - typical: 1-3; default: 1                                                                 |
 | `widows`             | number - typical: 1-3; default: 1                                                                 |
 | `min-presence-ahead` | number (pt) - typical: 30-80. Headings: 40-60.; default: 0                                        |
+| `break-before`       | `"page"`                                                                                          |
 | `opacity`            | number, 0-1                                                                                       |
 | `overflow`           | `"visible"`, `"hidden"` - default: "visible"                                                      |
 | `position`           | `"relative"`, `"absolute"` - default: "relative"                                                  |
@@ -1396,6 +1398,32 @@ page.
 padding. The blank strip below it is the page's bottom padding (default
 30pt). If the footer feels airy, set `doc({ padding: 20 }, ...)` - that
 trims 10pt from all four edges without affecting the footer bar itself.
+
+### Page breaks
+
+`pageBreak()` starts the rest of the document on a fresh page. Use it when a
+document has natural page groups - one section per customer, per model, per
+month - and each group should begin at the top of a page:
+
+```js
+doc(
+  {},
+  col(s("Summary")),
+  each("m in models", pageBreak(), col(s({ class: "heading" }, "{{m.name}}"), s("{{m.body}}")))
+);
+```
+
+It never adds a blank page: if the following content is already the first thing
+on a page, the break has nothing to do and is skipped. Place `pageBreak()` as a
+direct child of the page or of a column at any depth - the enclosing columns
+split at that point, so their background and border continue onto the next
+page. Inside a row or a table cell it does nothing, and inside a multi-column
+`flow()` it is ignored too - a flow fills column 1, then column 2, then the
+next page, so a break there would only split a column.
+
+The same behaviour is available as a style on any element:
+`{ "break-before": "page" }`. `pageBreak()` is the shorthand - an empty,
+zero-height column that carries it.
 
 ---
 
