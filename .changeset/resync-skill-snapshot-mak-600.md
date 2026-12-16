@@ -16,10 +16,10 @@ MAK-596 follow-up re-copy: the snapshot matches the current merged
   separating a `when()` branch from its `elseWhen()` / `otherwise()`, throws
   a DSL error naming the section. A page loop matching no items renders one
   blank fallback page (MAK-595).
-- **Punctuation**: em dashes in site copy became spaced hyphens, except the
-  watermark text `PREVIEW — NOT FOR USE`, which is restored verbatim, and
-  several line-leading `- ` fragments were rejoined onto the previous line
-  (MAK-560).
+- **Punctuation**: em dashes in site copy were replaced, mostly with spaced
+  hyphens (two pairs became commas), except the watermark text
+  `PREVIEW — NOT FOR USE`, which is restored verbatim, and several line-leading
+  `- ` fragments were rejoined onto the previous line (MAK-560).
 
 No code changes - `scripts/bake-skill.mjs` picks the markdown up at build
 time, and the CI smoke test `cmp`s the baked `makespdf skill` output against
